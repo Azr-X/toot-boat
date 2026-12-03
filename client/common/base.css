@@ -1,0 +1,148 @@
+/* Shared tokens + font for TV and phone. */
+
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/fredoka-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/fredoka-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/fredoka-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  --ink: #241a4a; /* outlines and text: deep indigo, never pure black */
+  --ink-soft: #4d4380;
+  --paper: #fff8ec;
+  --paper-2: #ffeccc;
+  --sun: #ffd23f;
+  --go: #5fe06a;
+  --go-dark: #2c9a3a;
+  --sky-1: #6fd0ff;
+  --sky-2: #c8f0ff;
+  --water-1: #22c3d6;
+  --water-2: #0f93b8;
+  --water-3: #0a6f99;
+  --red: #ff4d5e;
+  --blue: #3d8bff;
+  --font: 'Fredoka', 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Floating emoji puff used on TV cards and the phone button. */
+.puff {
+  position: absolute;
+  pointer-events: none;
+  font-size: calc(var(--puff-size, 56px) * var(--s, 1));
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  animation: puff-fly 900ms var(--ease-out) forwards;
+  will-change: transform, opacity;
+  z-index: 5;
+}
+
+.puff.smoke {
+  /* A soft, lumpy cloud: three overlapping radial gradients, no outline.
+     Grows as it fades, like real smoke. No CSS blur filter: too slow for TVs. */
+  width: calc(var(--puff-size, 56px) * var(--s, 1));
+  height: calc(var(--puff-size, 56px) * var(--s, 1));
+  background: radial-gradient(circle at 50% 55%, var(--puff-color) 0%, var(--puff-color) 22%, transparent 68%);
+  animation: smoke-fly 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.puff.smoke::before,
+.puff.smoke::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--puff-color) 0%, var(--puff-color) 18%, transparent 66%);
+}
+.puff.smoke::before {
+  width: 75%;
+  height: 75%;
+  left: -22%;
+  top: 18%;
+}
+.puff.smoke::after {
+  width: 82%;
+  height: 82%;
+  right: -26%;
+  top: -10%;
+  /* a pale highlight lobe so clouds read as volume, not flat stains */
+  background: radial-gradient(circle at 45% 40%, rgba(255, 255, 255, 0.55) 0%, var(--puff-color) 30%, transparent 66%);
+}
+
+@keyframes smoke-fly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  55% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(2.3) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+@keyframes puff-fly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

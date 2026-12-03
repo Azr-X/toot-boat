@@ -1,0 +1,803 @@
+@import '../common/base.css';
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  background: var(--bg, linear-gradient(180deg, #fff3df 0%, #ffe2b8 100%));
+  transition: background-color 300ms;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: screen-in 320ms var(--ease-out) both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- shared bits ---------------------------------------------------------- */
+
+.btn {
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 6px 0 var(--ink);
+  font-weight: 700;
+  font-size: 20px;
+  padding: 12px 18px;
+  transition: transform 100ms var(--ease-out), box-shadow 100ms var(--ease-out), background-color 150ms;
+}
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.btn[disabled] {
+  opacity: 0.45;
+}
+.btn.primary {
+  background: var(--go);
+  font-size: 26px;
+  padding: 16px 20px;
+}
+.btn.on {
+  background: var(--sun);
+}
+
+.card {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 0 7px 0 var(--ink);
+  padding: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.chip .chip-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.chip b {
+  letter-spacing: 2px;
+}
+.topbar .spacer {
+  flex: 1;
+}
+.ping {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--go);
+}
+.dot.off {
+  background: #ff5a4e;
+}
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 18px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.mini-logo {
+  font-size: 44px;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  letter-spacing: 1px;
+  text-shadow: -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 3px 3px 0 var(--ink), 0 6px 0 var(--ink);
+}
+.mini-logo span:nth-child(odd) {
+  color: #ff9a2e;
+}
+.mini-logo span:nth-child(even) {
+  color: #ffd23f;
+}
+
+/* ---- join ---------------------------------------------------------------- */
+
+.join {
+  justify-content: center;
+}
+.join .card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.field input {
+  width: 100%;
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font: 700 26px var(--font);
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.field input:focus {
+  box-shadow: 0 0 0 4px var(--sun);
+}
+.field input.code {
+  text-transform: uppercase;
+  letter-spacing: 10px;
+  text-align: center;
+  font-size: 34px;
+}
+.error {
+  min-height: 22px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #c4221a;
+  text-align: center;
+}
+.hint {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---- lobby --------------------------------------------------------------- */
+
+.lobby {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
+}
+.me {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.avatar {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), transparent 55%), var(--pc);
+  border: 4px solid var(--ink);
+  font-size: 56px;
+  line-height: 1;
+}
+.me .who {
+  min-width: 0;
+}
+.me .name {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.me .seat {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.steppers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+}
+.stepper .val {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  flex: 1;
+}
+.stepper .btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-width: 3px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 16px;
+}
+.section-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.teams .btn {
+  font-size: 22px;
+  color: #fff;
+  background: var(--team);
+  text-shadow: 0 2px 0 var(--team-ink);
+}
+.teams .btn.on {
+  outline: 5px solid var(--sun);
+  outline-offset: 2px;
+}
+.teams .btn .n {
+  display: block;
+  font-size: 14px;
+  opacity: 0.9;
+}
+.practice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.practice .txt {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.vip .row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.vip .row .btn {
+  flex: 1;
+  font-size: 17px;
+  padding: 10px 8px;
+}
+.vip .btn.primary {
+  width: 100%;
+}
+.vip .start-hint {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.waiting {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.notice {
+  background: var(--sun);
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ---- fart button ------------------------------------------------------- */
+
+.fart-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.fart {
+  position: relative;
+  width: var(--size, 72vmin);
+  height: var(--size, 72vmin);
+  border-radius: 50%;
+  border: 7px solid var(--ink);
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.6), transparent 42%), var(--pc, #ff9a2e);
+  box-shadow: 0 14px 0 var(--ink), inset 0 -14px 0 rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  touch-action: none;
+  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out);
+  outline: none;
+}
+.fart .face {
+  font-size: calc(var(--size, 72vmin) * 0.36);
+  line-height: 1;
+  pointer-events: none;
+}
+.fart .label {
+  font-size: calc(var(--size, 72vmin) * 0.11);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 1px;
+  pointer-events: none;
+  text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink), 0 4px 0 var(--ink);
+}
+.fart.down {
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--tilt, 0deg)) translateY(10px) scale(1.04, 0.93);
+  box-shadow: 0 4px 0 var(--ink), inset 0 -8px 0 rgba(0, 0, 0, 0.12);
+}
+.fart.down .face {
+  animation: face-strain 140ms ease-in-out infinite alternate;
+}
+/* Slide-to-steer while holding: the button leans and an arrow orbits it,
+   pointing where your character walks. */
+.swipe-dir {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(var(--sa, 0rad));
+  transition: opacity 120ms;
+}
+.swipe-dir::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--size, 72vmin) / 2 + 6px);
+  top: -17px;
+  border-left: 28px solid var(--ink);
+  border-top: 17px solid transparent;
+  border-bottom: 17px solid transparent;
+}
+.fart-wrap.swiping .swipe-dir {
+  opacity: 1;
+}
+.fart-wrap.small {
+  --size: 96px;
+}
+.fart-wrap.small .fart {
+  border-width: 4px;
+  box-shadow: 0 7px 0 var(--ink);
+}
+.fart-wrap.small .fart.down {
+  transform: translateY(5px) scale(1.05, 0.92);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.fart-wrap.small .label {
+  display: none;
+}
+.fart-wrap .puffs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0; /* smoke billows from behind the button */
+  --puff-size: 46px;
+}
+.fart-wrap .fart {
+  z-index: 1;
+}
+.fart-wrap.small .puffs {
+  --puff-size: 28px;
+}
+
+@keyframes face-strain {
+  from {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  to {
+    transform: rotate(6deg) scale(0.97);
+  }
+}
+
+/* ---- controller ---------------------------------------------------------- */
+
+.controller {
+  gap: 10px;
+}
+.controller .stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.controller .fart-wrap {
+  --size: min(62vw, 40vh);
+}
+/* Curved ↺ ↻ walk buttons around TOOT (see ScootRing.js). Only the arcs
+   take touches; the middle passes through to the TOOT button. */
+.scoot-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: calc(var(--size) * 1.4286);
+  height: calc(var(--size) * 1.4286);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.scoot-ring path {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.scoot-ring .shadow {
+  stroke: var(--ink);
+  stroke-width: 30px;
+  transform: translateY(5px);
+}
+.scoot-ring .edge {
+  stroke: var(--ink);
+  stroke-width: 30px;
+  pointer-events: stroke;
+}
+.scoot-ring .face {
+  stroke: #fff;
+  stroke-width: 22px;
+}
+.scoot-ring .head {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.scoot-ring .ico {
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.scoot-ring .arc .edge,
+.scoot-ring .arc .face,
+.scoot-ring .arc .head,
+.scoot-ring .arc .ico {
+  transition: transform 60ms;
+}
+.scoot-ring .arc.down .edge,
+.scoot-ring .arc.down .face,
+.scoot-ring .arc.down .head,
+.scoot-ring .arc.down .ico {
+  transform: translateY(4px);
+}
+.scoot-ring .arc.down .face {
+  stroke: var(--sun);
+}
+.controller .who {
+  font-size: 22px;
+  font-weight: 700;
+}
+.team-chip {
+  color: #fff;
+  background: var(--team);
+  text-shadow: 0 1px 0 var(--team-ink);
+}
+.gas {
+  height: 26px;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  visibility: hidden;
+}
+.gas.live {
+  visibility: visible;
+}
+.gas .fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #8ee04a, #ffd23f);
+  transform-origin: 0 50%;
+  transition: transform 90ms linear;
+}
+.gas.empty .fill {
+  background: #ff5a4e;
+}
+.controller .hint {
+  font-size: 16px;
+}
+
+.mini-raft {
+  flex: none;
+}
+
+/* ---- connection overlay ------------------------------------------------ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(36, 26, 74, 0.7);
+  z-index: 20;
+  padding: 24px;
+}
+.overlay .card {
+  max-width: 340px;
+  text-align: center;
+}
+.overlay h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+.overlay p {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.spinner {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 6px solid rgba(36, 26, 74, 0.2);
+  border-top-color: var(--ink);
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Join: "No TV? Create a room"
+--------------------------------------------------------------------------- */
+.join .or {
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 4px 0;
+}
+.join .btn.create {
+  width: 100%;
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------------------
+   Lobby: invite card (Phone Only) and Screen toggle
+--------------------------------------------------------------------------- */
+.invite-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.invite-qr {
+  flex: none;
+  width: 118px;
+  height: 118px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+.invite-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.invite .col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.invite .lbl,
+.display-row .lbl {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.invite-code {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  line-height: 1;
+}
+.display-row {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* ---------------------------------------------------------------------------
+   Phone Only game: full-screen 3D view + controls (landscape)
+--------------------------------------------------------------------------- */
+body.in-pgame #app {
+  padding: 0;
+}
+.pgame {
+  position: fixed;
+  inset: 0;
+  gap: 0;
+  overflow: hidden;
+  background: #bfeaff;
+  touch-action: none;
+  animation: none;
+}
+.pgame canvas.gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pgame .labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pgame .labels .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 8px 3px;
+  border: 3px solid var(--pi, var(--ink));
+  border-radius: 999px;
+  background: var(--pc);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 var(--pi, var(--ink));
+  will-change: transform;
+}
+.pgame .labels .tag.offline {
+  opacity: 0.45;
+}
+.pgame .hud {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.pgame .hud .spacer {
+  flex: 1;
+}
+.pgame .hud .who {
+  background: #fff;
+  border-color: var(--ink);
+  box-shadow: inset 0 -4px 0 var(--pc);
+  font-weight: 700;
+}
+.pgame .hud .gas {
+  width: min(30vw, 220px);
+  height: 18px;
+  border-width: 3px;
+}
+.pgame .hud .exit {
+  pointer-events: auto;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.pgame .pad {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  opacity: 0.88;
+}
+.pgame .pad .fart-wrap {
+  /* Smaller than the TV-mode controller, and capped in px so big screens
+     (tablets, foldables, "large display size") don't get a giant pad. */
+  --size: clamp(92px, min(33vw, 19vh), 150px);
+  margin: calc(var(--size) * 0.22);
+}
+@media (orientation: landscape) {
+  .pgame .pad .fart-wrap {
+    --size: clamp(84px, min(28vh, 19vw), 140px);
+  }
+}
+.pgame .pad .fart .face {
+  font-size: calc(var(--size) * 0.3);
+}
+.pgame .gl-message {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(90vw, 520px);
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  background: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+.pgame .gl-message[hidden] {
+  display: none;
+}
+
+.notice-btns {
+  margin-top: 12px;
+}
+
+/* Zoom − / + (Phone Only game), left edge, clear of the TOOT pad. */
+.pgame .zoom {
+  position: absolute;
+  left: max(10px, env(safe-area-inset-left));
+  top: 42%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0.8;
+}
+.pgame .zoom .btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-width: 3px;
+  border-radius: 50%;
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 22px;
+  line-height: 1;
+}

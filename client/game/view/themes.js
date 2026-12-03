@@ -1,0 +1,51 @@
+// Color palettes and scenery style per level theme (level JSON "theme").
+
+export const THEMES = {
+  meadow: {
+    sky: '#bfeaff',
+    grass: '#7fd65a',
+    grassFar: '#69c14d',
+    dirt: '#c98a4b',
+    bankHeight: 1,
+    rock: ['#b9ab9b', '#a6988a', '#cabdaf', '#9e9286'],
+    greens: ['#5cc24a', '#4fb043', '#73d35a', '#3f9e3c', '#8fdc5e'],
+    trunk: '#8a5a2b',
+    trees: 'round',
+    lilies: true,
+    wall: '#b97a3e',
+    waterDeep: '#13a3c7',
+    waterShallow: '#47d5e8',
+  },
+  jungle: {
+    sky: '#c9f1d9',
+    grass: '#4cb84a',
+    grassFar: '#3a9f3c',
+    dirt: '#8f5a32',
+    bankHeight: 1.6,
+    rock: ['#8f9a86', '#7d8a77', '#a3ad95', '#6f7c69'],
+    greens: ['#2e9e46', '#23893b', '#3fb655', '#1f7a35', '#5fca5a'],
+    trunk: '#6e4524',
+    trees: 'jungle',
+    lilies: true,
+    wall: '#8a5a2b',
+    waterDeep: '#0f8f8a',
+    waterShallow: '#3fcfb3',
+  },
+  canyon: {
+    sky: '#ffd9b0',
+    grass: '#e6a65c',
+    grassFar: '#d9944a',
+    dirt: '#c0603a',
+    bankHeight: 5,
+    rock: ['#c9714a', '#b5603d', '#d98b5f', '#a35234'],
+    greens: ['#5f9e46', '#4f8a3c', '#73b255'],
+    trunk: '#5f9e46',
+    trees: 'canyon',
+    lilies: false,
+    wall: '#a35234',
+    waterDeep: '#1b8fb0',
+    waterShallow: '#58c9d6',
+  },
+};
+
+export const themeOf = (level) => THEMES[level.theme] || THEMES.meadow;

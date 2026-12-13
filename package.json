@@ -5,7 +5,7 @@
   "description": "Local party game: steer a shared raft by farting. TV shows the game, phones are controllers.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node server/index.js",

@@ -95,7 +95,7 @@ test('race: checkpoints, hazard reset to the last checkpoint, finish and results
   sim.place(a, { x: p.x, z: p.z, yaw: 0 });
   const hit = run(sim, idle, 0.1);
   assert.ok(hit.some((e) => e[0] === 'r' && e[1] === 0 && e[2] === 'spike'));
-  assert.ok(sim.timeScale < 1, 'slow-mo');
+  assert.equal(sim.timeScale, 1, 'no slow-mo in a race: the other team plays on');
   assert.equal(a.resets, 0, 'sinks on the spot first');
   run(sim, idle, 3);
   assert.ok(Math.abs(a.s - (cp + 1)) < 1.5, `respawned at s=${a.s}`);

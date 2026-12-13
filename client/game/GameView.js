@@ -169,6 +169,13 @@ export class GameView {
   }
 
   /** Tell the particles how big a pixel is. */
+  /** Compile every shader now (at game start) instead of mid-race on first sight. */
+  warm(renderer) {
+    try {
+      renderer.compile(this.scene, this.rig.merged.camera);
+    } catch {}
+  }
+
   setViewport(bufferHeight, maxPointSize) {
     const fov = this.rig.merged.camera.fov;
     this.smoke.setViewport(bufferHeight, fov, maxPointSize);
@@ -239,7 +246,7 @@ export class GameView {
       if (this.follow === null || raft === this.follow) {
         if (kind === 'crush') this.sound.crushed();
         else this.sound.spiked();
-        this.sound.slowmo();
+        if (this.rafts.length === 1) this.sound.slowmo();
         this.rig.shake(0.5, this.follow === null ? raft : null);
       }
       if (!replaying) this.onEvent(ev);

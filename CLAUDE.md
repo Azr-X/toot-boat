@@ -170,7 +170,8 @@ run it and how to open it on the TV.
 - Step 6 juice (2026-12-02, user: "go step 6 while i test"; built in a
   scratch copy and merged in one go so the user's live test didn't reload
   on every save): hazard hit = raft sinks on the spot (0.7 game s, crew
-  flailing) while the WHOLE game drops to 0.3x for 0.9 s real (server
+  flailing) while (co-op only; races skip it since 2026-12-12 so the other team
+  plays on) the WHOLE game drops to 0.3x for 0.9 s real (server
   timeScale; snapshots carry real clock `t` for interpolation and game
   clock `o` for obstacles), letterbox bars + whoosh, then respawn + ghost.
   Crews look scared near mines / active crushers, cheer at checkpoints and
@@ -301,6 +302,9 @@ run it and how to open it on the TV.
   bot needs ~4.5-5 min on it). Crusher presses hide while the camera is
   inside one (Obstacles.unblock). Waiting for user test; then read
   /debug/perf from the TCL TV to tune quality.
+- 2026-12-12 (6 players, TCL + TV Bro, choppy at start then eased):
+  Quality now saves its level ('tb.quality') and starts there, drops
+  faster when far too slow; GameView.warm precompiles shaders at start.
 
 # BACKLOG (do NOT build yet)
 - "Fart Sumo" arena mode (requested 2026-12-02). User: "Build it only

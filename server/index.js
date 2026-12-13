@@ -126,7 +126,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dev = process.argv.includes('--dev');
   const port = Number(process.env.PORT) || 3000;
   startServer({ port, dev }).catch((err) => {
-    if (err.code === 'EADDRINUSE') console.error(`\n  Port ${port} is busy. Try: PORT=3001 npm start\n`);
+    if (err.code === 'EADDRINUSE') console.error(`\n  Port ${port} is busy. Try: ${process.platform === 'win32' ? '$env:PORT=3001; npm start' : 'PORT=3001 npm start'}\n`);
     else console.error(err);
     process.exit(1);
   });

@@ -146,6 +146,7 @@ export class GameScreen {
     if (this.zoom) this.game.setZoom(this.zoom);
     if (/[?&]debug\b/.test(location.search)) window.__game = this.game; // poke at it from the console
     this.viewport.resize();
+    this.game.warm(this.viewport.renderer);
     this.hud.setup(this.roster);
     const level = levelById(this.roster.levelId);
     clear(this.introTitle).appendChild(outlined('h1', level.name));

@@ -9,7 +9,7 @@ Everything runs on your laptop. Nothing goes to the internet.
 
 ## Run it
 
-You need Node.js 20 or newer, and the laptop, TV and phones on the same Wi-Fi.
+You need Node.js 22 or newer, and the laptop, TV and phones on the same Wi-Fi.
 
 ```bash
 npm install
@@ -29,6 +29,19 @@ The terminal prints the addresses to use:
 ```
 
 Use a different port with `PORT=3001 npm start`.
+
+### On Windows
+
+Same steps in PowerShell or cmd. Install Node.js 22 LTS from nodejs.org,
+then `npm install` and `npm start` in this folder. When Windows Firewall
+asks, allow Node.js on **Private networks**, or the phones cannot connect.
+Never copy `node_modules` from another computer: run `npm install` fresh.
+Setting a variable differs by shell:
+
+```powershell
+$env:PORT=3001; npm start           # PowerShell
+set PORT=3001 && npm start          # cmd
+```
 
 ## Two ways to play
 

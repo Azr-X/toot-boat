@@ -16,7 +16,7 @@ const HIT_COOLDOWN = 0.2; // seconds between hit events per raft
 export const COUNTDOWN = 4; // seconds before GO: 1 s to get ready (screens load), then 3, 2, 1
 const GHOST_TIME = 2; // seconds of hazard immunity after a reset
 const SINK_TIME = 0.7; // game seconds a spiked/squashed raft sinks before it respawns
-const SLOWMO = { scale: 0.3, hold: 0.9 }; // a hazard hit slows the whole game for `hold` real seconds
+const SLOWMO = { scale: 0.3, hold: 0.9 }; // co-op: a hazard hit slows the whole game for `hold` real seconds (never in a race: it would slow the other team too)
 const DOOM_WINDOW = 3; // a toot this many seconds before a hazard hit gets the blame
 const HISTORY = 95; // only replay toots from this many real seconds before the end (clients keep 100 s)
 const AFTER_FINISH = 2.5; // seconds of celebration before the results
@@ -200,7 +200,7 @@ export class Simulation {
     sim.sinkAt = { x, z };
     sim.body.velocity.set(0, 0, 0);
     sim.body.collisionResponse = false; // others drift through the wreck
-    this.slowLeft = SLOWMO.hold;
+    if (this.rafts.length === 1) this.slowLeft = SLOWMO.hold;
     // Blame the crew's latest toot.
     const recent = this.recentToots[sim.index].filter((r) => r.start >= this.wall - DOOM_WINDOW);
     const culprit = recent[recent.length - 1];

@@ -19,11 +19,17 @@ export class Quality {
     this.onChange = onChange;
     const forced = new URLSearchParams(location.search).get('quality');
     this.locked = forced in NAMES;
-    this.level = this.locked ? NAMES[forced] : 0;
+    // Start where this screen settled last time (a weak TV starts low instead of
+    // stuttering through the first seconds of every game).
+    let saved = 0;
+    try {
+      saved = Math.min(LEVELS.length - 1, Math.max(0, Number(localStorage.getItem('tb.quality')) || 0));
+    } catch {}
+    this.level = this.locked ? NAMES[forced] : saved;
     this.frames = 0;
     this.time = 0;
     this.good = 0;
-    this.warmup = 2.5;
+    this.warmup = 1.5;
     this.fps = 60;
     this.hz = 60;
     this.intervals = [];
@@ -58,7 +64,8 @@ export class Quality {
     }
     this.frames++;
     this.time += dt;
-    if (this.time < 2) return;
+    // Way too slow: react after 1 s instead of 2.
+    if (this.time < 2 && !(this.time >= 1 && this.frames / this.time < this.hz * 0.6)) return;
     this.fps = this.frames / this.time;
     this.frames = 0;
     this.time = 0;
@@ -68,6 +75,7 @@ export class Quality {
       if (this.sinceUp < 8) this.minLevel = this.level; // going sharper didn't hold: stop trying
       this.good = 0;
       this.warmup = 1;
+      this.save();
       this.onChange();
     } else if (this.fps > this.hz * 0.95 && this.level > this.minLevel) {
       if (++this.good >= 3) {
@@ -75,10 +83,17 @@ export class Quality {
         this.sinceUp = 0;
         this.good = 0;
         this.warmup = 1;
+        this.save();
         this.onChange();
       }
     } else {
       this.good = 0;
     }
+  }
+
+  save() {
+    try {
+      localStorage.setItem('tb.quality', String(this.level));
+    } catch {}
   }
 }

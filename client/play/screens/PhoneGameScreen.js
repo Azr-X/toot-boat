@@ -174,6 +174,7 @@ export class PhoneGameScreen {
     this.game = new GameView({ roster: this.roster, sound: this.sound, follow: this.follow, preset: 'phone', onEvent: (ev) => this.hud.event(ev) });
     this.game.setZoom(this.zoom);
     this.viewport.resize();
+    this.game.warm(this.viewport.renderer);
     this.hud.setup(this.roster, this.follow);
     this.syncResults();
     const players = this.roster.rafts.flatMap((r) => r.players);

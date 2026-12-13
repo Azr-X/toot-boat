@@ -9,7 +9,8 @@
 // and CHROME=/path/to/chrome if they're not found on their own.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, isAbsolute, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { Track, START_S } from '../shared/levels/track.js';
 import { placeObstacle, gapPieces, axes, logEnds, BUOY_R, SPINNER_POST_R, SPIKE_TIP } from '../shared/levels/obstacles.js';
 import { validateLevel } from '../shared/levels/validate.js';
@@ -172,7 +173,7 @@ console.log('map:', resolve(svgPath));
 
 if (png) {
   const modPath = process.env.PLAYWRIGHT_CORE || 'playwright-core';
-  const { chromium } = await import(modPath.startsWith('/') ? `${modPath}/index.mjs` : modPath);
+  const { chromium } = await import(isAbsolute(modPath) ? pathToFileURL(join(modPath, 'index.mjs')).href : modPath);
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: Math.min(W, 4000), height: Math.min(H, 4000) } });
   await page.setContent(`<body style="margin:0">${svg}</body>`);
